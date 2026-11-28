@@ -34,3 +34,14 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
           FORCE_MERGED: ${{ github.event.inputs.force_merged || 'false' }}
         run: bash .lts/watch.sh
+      # GitHub's schedule is not reliable on forks, so every run also books the next one. This step runs even if
+      # the previous one failed or timed out; the chain ends by itself once every problem is final.
+      - name: Book the next check
+        if: ${{ always() && github.event.inputs.dry_run != 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.LTS_TOKEN }}
+        run: |
+          if [ -f "$RUNNER_TEMP/lts_all_final" ]; then echo "todo terminado: no se reserva otra revision"; exit 0; fi
+          sleep 240
+          gh workflow run lts-watch.yml --repo "$GITHUB_REPOSITORY" --ref lts-watch
+          echo "siguiente revision reservada"

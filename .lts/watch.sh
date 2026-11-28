@@ -134,6 +134,7 @@ while read -r ID PR _; do
 done < .lts/problems.txt
 
 if [ "$DRY" != true ] && [ "$pending" -eq 0 ]; then
+  touch "$TMP/lts_all_final"
   log "todos los problemas terminaron: el vigilante se apaga"
   gh api -X PUT "repos/$FORK/actions/workflows/lts-watch.yml/disable" >/dev/null 2>&1 || true
 fi
