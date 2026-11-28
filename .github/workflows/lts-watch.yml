@@ -1,0 +1,35 @@
+name: lts-watch
+
+# Submits the prepared Left to Solve proofs as soon as their statements are merged upstream (see .lts/watch.sh).
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Exercise every step against this fork only (no lease, nothing sent upstream)"
+        default: "false"
+      force_merged:
+        description: "With dry_run: behave as if the statements were merged"
+        default: "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lts-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Watch and submit
+        env:
+          GH_TOKEN: ${{ secrets.LTS_TOKEN }}
+          LTS_KEY: ${{ secrets.LTS_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+          FORCE_MERGED: ${{ github.event.inputs.force_merged || 'false' }}
+        run: bash .lts/watch.sh

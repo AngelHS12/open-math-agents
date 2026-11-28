@@ -1,0 +1,3 @@
+# <problem id> <statement pull request on GuillaumeBAUD-coder/open-math-agents>
+oeis-a258902 16450
+mo-366772 21658
