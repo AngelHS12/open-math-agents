@@ -43,5 +43,10 @@ jobs:
         run: |
           if [ -f "$RUNNER_TEMP/lts_all_final" ]; then echo "todo terminado: no se reserva otra revision"; exit 0; fi
           sleep 240
-          gh workflow run lts-watch.yml --repo "$GITHUB_REPOSITORY" --ref lts-watch
-          echo "siguiente revision reservada"
+          for i in 1 2 3 4 5 6; do
+            if gh workflow run lts-watch.yml --repo "$GITHUB_REPOSITORY" --ref lts-watch; then
+              echo "siguiente revision reservada"; exit 0
+            fi
+            echo "GitHub no acepto la reserva (intento $i); se reintenta en 30 s"; sleep 30
+          done
+          exit 1
